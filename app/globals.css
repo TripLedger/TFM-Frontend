@@ -899,7 +899,7 @@
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  background: url("/tabr/brand/logo.png") center / contain no-repeat;
+  background: url("/tabr/brand/logo.webp") center / contain no-repeat;
   /* Depth + soft bevel taper toward the back */
   transform: translate3d(0, 0, calc(var(--z) * 1.45px))
     scale3d(

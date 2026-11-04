@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { OnboardingSlide } from "./onboardingSlides";
 import { ONBOARDING_SLIDES } from "./onboardingSlides";
@@ -15,13 +15,28 @@ function SlideBackground({
   slide,
   isActive,
   isFirst,
+  onHeroLoaded,
+  visible,
 }: {
   slide: OnboardingSlide;
   isActive: boolean;
-  /** Only the first slide is a real LCP candidate — later slides load lazily
-   * and are warmed during the 500ms cross-fade window. */
+  /** Only the first slide is a real LCP candidate — later slides lazy-load
+   * and are warmed after the hero completes (see nestedSlidesMounted). */
   isFirst: boolean;
+  /** Slides 2..n wait until the hero is loaded (see OnboardingCarousel). */
+  onHeroLoaded?: () => void;
+  /** Slides 2..n stay unmounted until the hero is warm — no invisible fetches. */
+  visible: boolean;
 }) {
+  const heroRef = useCallback(
+    (el: HTMLImageElement | null) => {
+      if (isFirst && onHeroLoaded && el && el.complete && el.naturalWidth > 0) {
+        onHeroLoaded();
+      }
+    },
+    [isFirst, onHeroLoaded]
+  );
+  if (!visible) return null;
   return (
     <div
       className={cn(
@@ -31,11 +46,13 @@ function SlideBackground({
       aria-hidden={!isActive}
     >
       <Image
+        ref={heroRef}
         src={slide.backgroundSrc}
         alt=""
         fill
         priority={isFirst}
         loading={isFirst ? "eager" : "lazy"}
+        onLoad={isFirst ? onHeroLoaded : undefined}
         sizes="100vw"
         className="object-cover"
         style={{ objectPosition: slide.imagePosition ?? "50% 40%" }}
@@ -104,6 +121,33 @@ export function OnboardingCarousel() {
   const pointerStartX = useRef<number | null>(null);
   const [isExiting, setIsExiting] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  /**
+   * Slides 2..n mount only after the first (LCP) hero has loaded — or when the
+   * user starts swiping, or as a timeout fallback — so on slow networks their
+   * ~71 kB of backgrounds never compete with the first slide for bandwidth.
+   * Once loaded they're ahead of the 500 ms cross-fade in every realistic
+   * case (the user has to read the first slide before swiping).
+   */
+  const [nestedSlidesMounted, setNestedSlidesMounted] = useState(false);
+  const nestedSlidesWarm = useCallback(() => setNestedSlidesMounted(true), []);
+
+  useEffect(() => {
+    if (nestedSlidesMounted) return;
+    // Poll for the hero image — its load event can be missed by React's onLoad
+    // when the SSR'd <img> element completes before hydration attaches
+    // listeners (observed on throttled networks).
+    const poll = window.setInterval(() => {
+      const hero = document.querySelector<HTMLImageElement>('img[fetchpriority="high"]');
+      if (hero && hero.complete && hero.naturalWidth > 0) {
+        setNestedSlidesMounted(true);
+      }
+    }, 250);
+    const fallback = window.setTimeout(nestedSlidesWarm, 6000);
+    return () => {
+      window.clearInterval(poll);
+      window.clearTimeout(fallback);
+    };
+  }, [nestedSlidesMounted, nestedSlidesWarm]);
 
   const goToSignUp = useCallback(() => {
     setIsExiting(true);
@@ -130,6 +174,7 @@ export function OnboardingCarousel() {
   /** Pointer events cover touch + mouse + trackpad drag on laptop */
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if ((event.target as HTMLElement).closest("button, a, input")) return;
+    nestedSlidesWarm();
     pointerStartX.current = event.clientX;
     setIsDragging(true);
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -193,6 +238,8 @@ export function OnboardingCarousel() {
             slide={slide}
             isActive={slide.id === activeSlide}
             isFirst={index === 0}
+            onHeroLoaded={nestedSlidesWarm}
+            visible={index === 0 || nestedSlidesMounted}
           />
         ))}
       </div>
