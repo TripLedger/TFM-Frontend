@@ -4,6 +4,7 @@ import {
   getMemberInitial,
 } from "@/lib/avatar-colors";
 import type { TripMember } from "@/types";
+import { AppImage } from "@/components/media";
 
 interface MemberRowProps {
   member: TripMember;
@@ -33,8 +34,7 @@ export function MemberRow({
     >
       <div className="flex min-h-[68px] items-center py-1">
         {member.avatarUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <AppImage
             src={member.avatarUrl}
             alt={member.displayName}
             className="h-10 w-10 shrink-0 rounded-full object-cover"

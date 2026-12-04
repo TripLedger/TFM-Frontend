@@ -3,6 +3,7 @@
 import { History, Plus } from "lucide-react";
 import { fromMinorUnits, getCurrencySymbol } from "@/lib/currency";
 import { cn } from "@/lib/utils";
+import { AppImage } from "@/components/media";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5921B5] focus-visible:ring-offset-2 focus-visible:ring-offset-white";
@@ -51,7 +52,7 @@ export function HomeTotalBalanceCard({
       )}
       aria-label="Total balance"
     >
-      <img
+      <AppImage
         src="/tabr/home/wallet-bg.svg"
         alt=""
         className="pointer-events-none absolute inset-0 h-full w-full object-cover"

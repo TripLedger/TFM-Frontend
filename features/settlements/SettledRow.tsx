@@ -9,6 +9,7 @@ import { formatFullTimestamp, formatRelativeTime, cn } from "@/lib/utils";
 import { settlementDisplayName } from "@/features/settlements/settlementDisplay";
 import type { Settlement, TripMember } from "@/types";
 import { Check } from "lucide-react";
+import { AppImage } from "@/components/media";
 
 function MiniAvatar({
   member,
@@ -36,8 +37,7 @@ function MiniAvatar({
       style={{ zIndex, backgroundColor: bg }}
     >
       {member?.avatarUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={member.avatarUrl} alt="" className="h-full w-full object-cover" />
+        <AppImage src={member.avatarUrl} alt="" className="h-full w-full object-cover" />
       ) : (
         getMemberInitial(name)
       )}

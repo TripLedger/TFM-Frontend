@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import type { TripMember } from "@/types";
 import type { SimplifiedPayment } from "@/types";
 import { Spinner } from "@/components/ui/Spinner";
+import { AppImage } from "@/components/media";
 
 interface SettlementCardProps {
   payment: SimplifiedPayment;
@@ -46,8 +47,7 @@ function MiniAvatar({
       style={{ zIndex }}
     >
       {member?.avatarUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <AppImage
           src={member.avatarUrl}
           alt=""
           className="h-full w-full object-cover"

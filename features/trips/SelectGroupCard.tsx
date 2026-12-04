@@ -2,7 +2,8 @@
 
 import { cn } from "@/lib/utils";
 import type { SelectGroupView } from "./mockSelectGroups";
-import Image from "next/image";
+import { AppNextImage as Image } from "@/components/media";
+import { AppImage } from "@/components/media";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5921B5] focus-visible:ring-offset-2 focus-visible:ring-offset-white";
@@ -38,7 +39,7 @@ export function SelectGroupCard({ group, onSelect }: SelectGroupCardProps) {
         src={group.coverSrc}
         alt=""
         fill
-        sizes="100vw"
+        sizes="(min-width: 768px) 430px, 100vw"
         className="object-cover object-center"
       />
       <div
@@ -59,8 +60,7 @@ export function SelectGroupCard({ group, onSelect }: SelectGroupCardProps) {
           aria-label={`${group.friendCount} members`}
         >
           {group.avatarSrcs.map((src, index) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <AppImage
               key={`${group.id}-${src}-${index}`}
               src={src}
               alt=""

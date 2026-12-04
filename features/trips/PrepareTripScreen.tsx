@@ -14,6 +14,7 @@ import {
   type ExploreCategory,
   type ExploreDestination,
 } from "./mockExploreDestinations";
+import { AppImage } from "@/components/media";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5921B5] focus-visible:ring-offset-2 focus-visible:ring-offset-white";
@@ -128,8 +129,7 @@ export function PrepareTripScreen({
         role="search"
       >
         <div className="flex shrink-0 items-center gap-1.5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <AppImage
             src="/tabr/home/icons/map-pin.svg"
             alt=""
             width={14}
@@ -144,8 +144,7 @@ export function PrepareTripScreen({
         <span className="h-4 w-px shrink-0 bg-[#D1D1D6]" aria-hidden />
         <label className="flex min-w-0 flex-1 items-center gap-1.5">
           <span className="sr-only">Search places</span>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <AppImage
             src="/tabr/home/icons/search.svg"
             alt=""
             width={16}

@@ -18,11 +18,12 @@ import type { CreatedTripDraft } from "@/store/createdTripDraftStore";
 import { getPreviewOutingDraft } from "@/features/groups/mockGroupFriendsData";
 import { TripCreatedOverlay } from "./TripCreatedOverlay";
 import { PlaceMapPreview } from "./PlaceMapPreview";
-import Image from "next/image";
+import { AppNextImage as Image } from "@/components/media";
 import {
   formatOutingTime,
   formatOutingWeekdayDate,
 } from "./outingFormat";
+import { AppImage } from "@/components/media";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5921B5] focus-visible:ring-offset-2 focus-visible:ring-offset-white";
@@ -126,7 +127,8 @@ export function CreatedTripDetailsScreen({
               src={draft.imageSrc}
               alt=""
               fill
-              sizes="100vw"
+              priority
+              sizes="(min-width: 768px) 430px, 100vw"
               className="object-cover"
             />
             <div
@@ -138,8 +140,7 @@ export function CreatedTripDetailsScreen({
                 {draft.placeName}
               </h2>
               <p className="mt-0.5 flex items-center gap-1">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <AppImage
                   src={GROUP_DETAIL_ICONS.mapPin}
                   alt=""
                   width={12}
@@ -169,8 +170,7 @@ export function CreatedTripDetailsScreen({
             </p>
             <div className="mt-3 flex items-center" aria-hidden>
               {draft.avatarSrcs.map((src, index) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <AppImage
                   key={`${src}-${index}`}
                   src={src}
                   alt=""

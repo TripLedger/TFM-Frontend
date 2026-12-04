@@ -1,16 +1,25 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { ComponentType, SVGProps } from "react";
 import {
-  Check,
-  Copy,
-  Mail,
-  MessageCircle,
+  MoreHorizontal,
   Plus,
-  Send,
   UserRound,
 } from "lucide-react";
+import {
+  FacebookIcon,
+  InstagramIcon,
+  MailAppIcon,
+  MessagesIcon,
+  MessengerIcon,
+  SnapchatIcon,
+  TelegramIcon,
+  WhatsAppIcon,
+  XLogoIcon,
+} from "./ShareAppIcons";
 import { authStackCtaClass } from "@/features/auth";
+import { CopyIcon } from "@/components/copy";
 import {
   getInviteBrandedPath,
   useDeviceContacts,
@@ -20,47 +29,87 @@ import {
 } from "@/features/trips";
 import { LightHomeOverlay } from "./LightHomeOverlay";
 import { cn } from "@/lib/utils";
+import { AppImage } from "@/components/media";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5921B5] focus-visible:ring-offset-2 focus-visible:ring-offset-white";
 
+type ShareIcon = ComponentType<SVGProps<SVGSVGElement> & { strokeWidth?: number }>;
+
+/** Quick-share shortcuts with real brand marks (the OS share sheet covers every other app). */
 const SHARE_APPS: {
   id: ShareChannel;
   label: string;
   className: string;
-  icon: typeof MessageCircle;
+  icon: ShareIcon;
 }[] = [
+  { id: "whatsapp", label: "WhatsApp", className: "bg-[#25D366]", icon: WhatsAppIcon },
+  {
+    id: "instagram",
+    label: "Instagram",
+    className: "bg-[radial-gradient(circle_at_30%_107%,#FDF497_0%,#FD5949_45%,#D6249F_60%,#285AEB_90%)]",
+    icon: InstagramIcon,
+  },
+  { id: "snapchat", label: "Snapchat", className: "bg-[#FFFC00]", icon: SnapchatIcon },
   {
     id: "message",
-    label: "Message",
-    className: "bg-[#34C759]",
-    icon: MessageCircle,
+    label: "Messages",
+    className: "bg-gradient-to-b from-[#5BF675] to-[#0CBD2A]",
+    icon: MessagesIcon,
+  },
+  { id: "twitter", label: "X", className: "bg-black", icon: XLogoIcon },
+  { id: "telegram", label: "Telegram", className: "bg-[#26A5E4]", icon: TelegramIcon },
+  { id: "facebook", label: "Facebook", className: "bg-[#0866FF]", icon: FacebookIcon },
+  {
+    id: "messenger",
+    label: "Messenger",
+    className: "bg-gradient-to-br from-[#00B2FF] via-[#7B3FF2] to-[#FF5C87]",
+    icon: MessengerIcon,
   },
   {
     id: "mail",
     label: "Mail",
-    className: "bg-gradient-to-br from-[#5AC8FA] to-[#007AFF]",
-    icon: Mail,
-  },
-  {
-    id: "messenger",
-    label: "Messenger",
-    className: "bg-gradient-to-br from-[#A855F7] via-[#EC4899] to-[#F97316]",
-    icon: Send,
-  },
-  {
-    id: "whatsapp",
-    label: "Whatsapp",
-    className: "bg-[#25D366]",
-    icon: MessageCircle,
-  },
-  {
-    id: "twitter",
-    label: "Twitter",
-    className: "bg-[#1DA1F2]",
-    icon: Send,
+    className: "bg-gradient-to-b from-[#1AC8FF] to-[#1A8CFF]",
+    icon: MailAppIcon,
   },
 ];
+
+/**
+ * Websites can't see which apps are installed (browser privacy rule), so the
+ * row learns instead: apps this person shares to most move to the front, the
+ * way a phone's share sheet surfaces your usual apps. "More" opens the phone's
+ * own share sheet with every installed app.
+ */
+const SHARE_USAGE_KEY = "tabr_share_app_usage_v1";
+
+function readShareUsage(): Partial<Record<ShareChannel, number>> {
+  if (typeof window === "undefined") return {};
+  try {
+    return JSON.parse(localStorage.getItem(SHARE_USAGE_KEY) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+
+function recordShareUsage(channel: ShareChannel) {
+  try {
+    const usage = readShareUsage();
+    usage[channel] = (usage[channel] ?? 0) + 1;
+    localStorage.setItem(SHARE_USAGE_KEY, JSON.stringify(usage));
+  } catch {
+    // ignore
+  }
+}
+
+function orderShareApps() {
+  const usage = readShareUsage();
+  return SHARE_APPS.map((app, index) => ({ app, index }))
+    .sort(
+      (a, b) =>
+        (usage[b.app.id] ?? 0) - (usage[a.app.id] ?? 0) || a.index - b.index
+    )
+    .map(({ app }) => app);
+}
 
 function ContactAvatar({
   contact,
@@ -72,8 +121,7 @@ function ContactAvatar({
   return (
     <span className="relative">
       {contact.avatarUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <AppImage
           src={contact.avatarUrl}
           alt=""
           width={56}
@@ -123,6 +171,8 @@ export function ShareWithFriendsOverlay({
   const { supported, contacts, picking, error, pickContacts } =
     useDeviceContacts();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  // Re-rank each time the sheet opens so last session's habits apply.
+  const shareApps = useMemo(() => (open ? orderShareApps() : SHARE_APPS), [open]);
 
   const selectedContacts = useMemo(
     () => contacts.filter((c) => selectedIds.includes(c.id)),
@@ -185,10 +235,9 @@ export function ShareWithFriendsOverlay({
         className={cn(
           "flex w-full items-center gap-3 rounded-2xl border border-[#E5E5E5] bg-white px-4 py-3",
           "shadow-[0_1px_2px_rgba(0,0,0,0.05)]",
-          "text-left transition-colors hover:bg-[#FAFAFA]",
+          "text-left transition-[background-color,transform] duration-150 hover:bg-[#FAFAFA] active:scale-[0.985]",
           focusRing,
-          "disabled:opacity-50",
-          copied && "border-[#10B981]/40 bg-[#ECFDF5]"
+          "disabled:opacity-50"
         )}
         aria-label={copied ? "Invite link copied" : "Copy invite link"}
       >
@@ -201,19 +250,12 @@ export function ShareWithFriendsOverlay({
         >
           {brandedPath || "Generating invite link…"}
         </span>
-        {copied ? (
-          <Check
-            className="h-[18px] w-[18px] shrink-0 text-[#10B981]"
-            strokeWidth={2.25}
-            aria-hidden
-          />
-        ) : (
-          <Copy
-            className="h-[18px] w-[18px] shrink-0 text-[#8E8E93]"
-            strokeWidth={1.75}
-            aria-hidden
-          />
-        )}
+        <CopyIcon
+          copied={copied}
+          className="shrink-0"
+          copyClassName="text-[#8E8E93]"
+          strokeWidth={1.75}
+        />
       </button>
 
       <section className="mt-8" aria-labelledby="share-contacts-heading">
@@ -318,18 +360,24 @@ export function ShareWithFriendsOverlay({
         >
           Share via
         </h3>
+
         <ul className="mt-4 flex gap-3 overflow-x-auto pb-1">
-          {SHARE_APPS.map((app) => {
+          {shareApps.map((app) => {
             const Icon = app.icon;
             return (
               <li key={app.id} className="w-[64px] shrink-0">
                 <button
                   type="button"
                   onClick={() => {
-                    const target = selectedContacts[0];
-                    openShareChannel(app.id, target);
+                    recordShareUsage(app.id);
+                    openShareChannel(app.id, selectedContacts[0]);
                   }}
-                  className={cn("flex w-full flex-col items-center", focusRing)}
+                  disabled={!inviteToken}
+                  aria-label={`Share via ${app.label}`}
+                  className={cn(
+                    "flex w-full flex-col items-center disabled:opacity-50",
+                    focusRing
+                  )}
                 >
                   <span
                     className={cn(
@@ -346,22 +394,28 @@ export function ShareWithFriendsOverlay({
               </li>
             );
           })}
-          {canNativeShare ? (
-            <li className="w-[64px] shrink-0">
-              <button
-                type="button"
-                onClick={() => void handleNativeShare()}
-                className={cn("flex w-full flex-col items-center", focusRing)}
-              >
-                <span className="flex h-14 w-14 items-center justify-center rounded-[16px] bg-[#15131A]">
-                  <Send className="h-7 w-7 text-white" strokeWidth={1.75} />
-                </span>
-                <span className="text-tabr-ink-paragraph-mini-secondary mt-2 text-center">
-                  More
-                </span>
-              </button>
-            </li>
-          ) : null}
+          <li className="w-[64px] shrink-0">
+            {/* Phone's own share sheet: every installed app, real icons. */}
+            <button
+              type="button"
+              onClick={() => void handleNativeShare()}
+              disabled={!inviteToken}
+              aria-label={
+                canNativeShare ? "More apps" : "Copy link to share in other apps"
+              }
+              className={cn(
+                "flex w-full flex-col items-center disabled:opacity-50",
+                focusRing
+              )}
+            >
+              <span className="flex h-14 w-14 items-center justify-center rounded-[16px] bg-[#F2F2F7]">
+                <MoreHorizontal className="h-7 w-7 text-[#3C3C43]" strokeWidth={2} />
+              </span>
+              <span className="text-tabr-ink-paragraph-mini-secondary mt-2 truncate text-center">
+                More
+              </span>
+            </button>
+          </li>
         </ul>
       </section>
 

@@ -9,7 +9,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
-import Image from "next/image";
+import { AppNextImage as Image } from "@/components/media";
 import { GoogleIcon } from "./GoogleIcon";
 import {
   authBackBtnClass,

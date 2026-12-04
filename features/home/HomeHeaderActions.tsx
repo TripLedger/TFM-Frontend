@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { AppImage } from "@/components/media";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5921B5] focus-visible:ring-offset-2 focus-visible:ring-offset-white";
@@ -32,8 +33,7 @@ export function HomeNotificationsBell({
           : "Notifications"
       }
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <AppImage
         src="/tabr/home/icons/bell.webp"
         alt=""
         width={24}
@@ -74,8 +74,7 @@ export function HomeProfileAvatarLink({
       )}
       aria-label="Profile"
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <AppImage
         src={avatarUrl || DEFAULT_AVATAR}
         alt=""
         width={24}

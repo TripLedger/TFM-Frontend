@@ -17,6 +17,8 @@ import {
   useTripStore,
 } from "@/store";
 import { cn } from "@/lib/utils";
+import { AppImage } from "@/components/media";
+import { compressOrRead } from "@/lib/image-compress";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5921B5] focus-visible:ring-offset-2 focus-visible:ring-offset-white";
@@ -52,13 +54,8 @@ export function UploadGroupCoverForm() {
   const [submitting, setSubmitting] = useState(false);
   const [ready, setReady] = useState(false);
 
-  const fileToDataUrl = (file: File) =>
-    new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result));
-      reader.onerror = () => reject(reader.error ?? new Error("read failed"));
-      reader.readAsDataURL(file);
-    });
+  // Covers fill a phone-width card — 1280px WebP is plenty (~100 KB vs MBs).
+  const fileToDataUrl = (file: File) => compressOrRead(file, { maxEdge: 1280 });
 
 
   useEffect(() => {
@@ -189,8 +186,7 @@ export function UploadGroupCoverForm() {
           }
         >
           {selectedUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <AppImage
               src={selectedUrl}
               alt=""
               className="absolute inset-0 h-full w-full object-cover"
@@ -235,8 +231,7 @@ export function UploadGroupCoverForm() {
                     aria-pressed={active}
                     aria-label={`Preset cover ${preset.id.split("-")[1]}`}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <AppImage
                       src={preset.src}
                       alt=""
                       className="h-full w-full object-cover"

@@ -5,6 +5,7 @@ import { GroupFriendRow } from "./GroupFriendRow";
 import { GROUP_DETAIL_ICONS, groupDetailFocusRing } from "./groupDetailStyles";
 import type { GroupMemberView } from "./mockGroupFriendsData";
 import { cn } from "@/lib/utils";
+import { AppImage } from "@/components/media";
 
 const VISIBLE_MEMBER_COUNT = 5;
 
@@ -41,8 +42,7 @@ export function GroupFriendsPanel({
               groupDetailFocusRing
             )}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <AppImage
               src={GROUP_DETAIL_ICONS.search}
               alt=""
               width={18}
@@ -63,8 +63,7 @@ export function GroupFriendsPanel({
               groupDetailFocusRing
             )}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <AppImage
               src={GROUP_DETAIL_ICONS.invite}
               alt=""
               width={18}

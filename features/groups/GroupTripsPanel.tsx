@@ -9,6 +9,7 @@ import { GroupTripCard } from "./GroupTripCard";
 import { groupDetailFocusRing } from "./groupDetailStyles";
 import type { GroupTripView } from "./mockGroupFriendsData";
 import { cn } from "@/lib/utils";
+import { AppImage } from "@/components/media";
 
 interface GroupTripsPanelProps {
   groupId: string;
@@ -98,8 +99,7 @@ function GroupTripsEmpty({ addTripHref }: { addTripHref: string }) {
       >
         <div className="flex items-center justify-center" aria-hidden>
           {FIGMA_USER_AVATAR_POOL.map((src, index) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <AppImage
               key={src}
               src={src}
               alt=""

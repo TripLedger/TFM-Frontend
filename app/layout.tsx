@@ -4,12 +4,46 @@ import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { ServiceWorkerRegistration } from "@/components/pwa/ServiceWorkerRegistration";
 import { cn } from "@/lib/utils";
+import { IMAGE_REVEAL_SCRIPT } from "@/components/media/imageReady";
 import "./globals.css";
 
+const SITE_DESCRIPTION =
+  "The social spending app for young Nigerians — split the bill, settle up, discover where to go.";
+
+function siteUrl(): URL | undefined {
+  const raw =
+    process.env.NEXT_PUBLIC_APP_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : "");
+  try {
+    return raw ? new URL(raw) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export const metadata: Metadata = {
+  metadataBase: siteUrl(),
   title: "Tabr",
-  description:
-    "The social spending app for young Nigerians — split the bill, settle up, discover where to go.",
+  description: SITE_DESCRIPTION,
+  // Link previews in WhatsApp / X / iMessage use these — without them chats
+  // show a blank or generic globe card instead of the Tabr brand.
+  openGraph: {
+    type: "website",
+    siteName: "Tabr",
+    title: "Tabr",
+    description: SITE_DESCRIPTION,
+    images: [{ url: "/icon-512.png", width: 512, height: 512, alt: "Tabr" }],
+  },
+  twitter: {
+    card: "summary",
+    title: "Tabr",
+    description: SITE_DESCRIPTION,
+    images: ["/icon-512.png"],
+  },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -53,6 +87,17 @@ export default function RootLayout({
       )}
       suppressHydrationWarning
     >
+      <head>
+        {/* Must run before any <img> is parsed — see components/media. */}
+        <script dangerouslySetInnerHTML={{ __html: IMAGE_REVEAL_SCRIPT }} />
+        <link
+          rel="preload"
+          href="/fonts/inter-latin-wght-normal.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="font-sans antialiased">
         <ThemeProvider>
           <AppProviders>{children}</AppProviders>

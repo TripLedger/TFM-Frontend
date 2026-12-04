@@ -4,6 +4,7 @@ import {
 } from "@/lib/avatar-colors";
 import { cn } from "@/lib/utils";
 import type { TripMember } from "@/types";
+import { AppImage } from "@/components/media";
 
 interface MemberAvatarStackProps {
   members?: TripMember[];
@@ -74,8 +75,7 @@ export function MemberAvatarStack({
           title={member.displayName}
         >
           {member.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <AppImage
               src={member.avatarUrl}
               alt=""
               className="h-full w-full object-cover"

@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Spinner } from "@/components/ui/Spinner";
+import { PreHydrationSkeleton, usePreHydration } from "@/components/hydration";
+import { GroupDetailSkeleton } from "./GroupDetailSkeleton";
 import { ShareWithFriendsOverlay } from "@/features/home";
 import { GroupDetailHero } from "./GroupDetailHero";
 import { GroupDetailSheet, type GroupDetailSheetSnap } from "./GroupDetailSheet";
@@ -50,9 +51,20 @@ export function GroupDetailScreen({ tripId }: GroupDetailScreenProps) {
 
   const isPreview = isPreviewGroupTripId(tripId);
 
+  const [detailFetchedFor, setDetailFetchedFor] = useState<string | null>(null);
+
   useEffect(() => {
     if (isPreview) return;
-    void useTripStore.getState().fetchTripDetail(tripId);
+    let cancelled = false;
+    void useTripStore
+      .getState()
+      .fetchTripDetail(tripId)
+      .finally(() => {
+        if (!cancelled) setDetailFetchedFor(tripId);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [tripId, isPreview]);
 
   useEffect(() => {
@@ -82,18 +94,30 @@ export function GroupDetailScreen({ tripId }: GroupDetailScreenProps) {
 
   const groupTrips = isPreview ? getPreviewGroupTrips(tripId) : [];
 
-  const showInitialLoading = !isPreview && isLoading && !trip;
+  // Pre-hydration: trip header (1) + member list (2). Cached revisits are
+  // already at 100% and render instantly; cold loads show the skeleton.
+  const detailFetched = detailFetchedFor === tripId;
+  const membersCached = storeMembers.some((m) => m.tripId === tripId);
+  const { hydrated, progress } = usePreHydration(
+    isPreview
+      ? []
+      : [
+          { ready: Boolean(trip) || detailFetched, weight: 1 },
+          { ready: detailFetched || (Boolean(trip) && membersCached), weight: 2 },
+        ],
+    { resetKey: tripId }
+  );
 
   const openInvite = () => {
     setMenuOpen(false);
     setShareOpen(true);
   };
 
-  if (showInitialLoading) {
+  if (!hydrated || (!trip && isLoading)) {
     return (
-      <div className="flex min-h-dvh flex-1 items-center justify-center bg-[var(--new-bg,#FAFAFA)]">
-        <Spinner size="lg" />
-      </div>
+      <PreHydrationSkeleton progress={progress} tone="light">
+        <GroupDetailSkeleton />
+      </PreHydrationSkeleton>
     );
   }
 

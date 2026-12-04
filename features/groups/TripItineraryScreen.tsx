@@ -15,7 +15,8 @@ import { GROUP_HERO_COVER } from "./mockGroupFriendsData";
 import type { GroupEventView, GroupTripView } from "./mockGroupFriendsData";
 import { formatFigmaTripDates } from "./tripDateFormat";
 import { cn } from "@/lib/utils";
-import Image from "next/image";
+import { AppNextImage as Image } from "@/components/media";
+import { AppImage } from "@/components/media";
 
 interface TripItineraryScreenProps {
   trip: GroupTripView;
@@ -41,12 +42,12 @@ export function TripItineraryScreen({ trip, events }: TripItineraryScreenProps) 
         )}
       >
         <div className="relative h-[clamp(280px,44vh,380px)] min-h-[260px] w-full overflow-hidden sm:min-h-[320px]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <Image
             src={GROUP_HERO_COVER}
             alt=""
             fill
-            sizes="100vw"
+            priority
+            sizes="(min-width: 768px) 430px, 100vw"
             className="object-cover object-center"
           />
           <div
@@ -80,8 +81,7 @@ export function TripItineraryScreen({ trip, events }: TripItineraryScreenProps) 
           <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center px-5 pb-6 pt-16 text-center xs:px-6 sm:pb-8">
             <div className="flex items-center justify-center pl-2" aria-hidden>
               {FIGMA_HERO_AVATAR_CLUSTER.map((src, index) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <AppImage
                   key={`${src}-${index}`}
                   src={src}
                   alt=""
@@ -101,8 +101,7 @@ export function TripItineraryScreen({ trip, events }: TripItineraryScreenProps) 
             </h1>
             <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
               <span className="flex items-center gap-1.5">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <AppImage
                   src={GROUP_DETAIL_ICONS.mapPin}
                   alt=""
                   width={12}
@@ -115,8 +114,7 @@ export function TripItineraryScreen({ trip, events }: TripItineraryScreenProps) 
                 </span>
               </span>
               <span className="flex items-center gap-1.5">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <AppImage
                   src={GROUP_DETAIL_ICONS.calendar}
                   alt=""
                   width={12}
@@ -156,8 +154,7 @@ export function TripItineraryScreen({ trip, events }: TripItineraryScreenProps) 
             groupDetailFocusRing
           )}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <AppImage
             src={GROUP_DETAIL_ICONS.plus}
             alt=""
             width={16}
@@ -198,8 +195,7 @@ function PlusIconButton({
         groupDetailFocusRing
       )}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <AppImage
         src={GROUP_DETAIL_ICONS.plus}
         alt=""
         width={24}
@@ -214,8 +210,7 @@ function PlusIconButton({
 function TripEventCard({ event }: { event: GroupEventView }) {
   return (
     <article className="flex w-full min-w-0 items-center gap-3 rounded-[16px] bg-[var(--card-colour1,#F1ECF9)] p-3">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <AppImage
         src={event.coverSrc}
         alt=""
         width={72}

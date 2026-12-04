@@ -10,6 +10,7 @@ import { FIGMA_USER_AVATAR_POOL } from "./figmaUserAvatars";
 import { HomeHeader } from "./HomeHeader";
 import { HomeTotalBalanceCard } from "./HomeTotalBalanceCard";
 import { cn } from "@/lib/utils";
+import { AppImage } from "@/components/media";
 
 const CREW_AVATARS = FIGMA_USER_AVATAR_POOL.map((src) => ({
   src,
@@ -81,8 +82,7 @@ export function NewUserHome({
         >
           <div className="flex items-center justify-center" aria-hidden>
             {CREW_AVATARS.map((avatar, index) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <AppImage
                 key={avatar.src}
                 src={avatar.src}
                 alt=""

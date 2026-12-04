@@ -197,6 +197,14 @@ export async function insertTripMember(member: TripMember): Promise<void> {
   }
 }
 
+/** Sync local lookup (this device only) — used when building invite links. */
+export function getLocalTripMember(
+  tripId: string,
+  userId: string
+): TripMember | null {
+  return memoryGetMember(tripId, userId);
+}
+
 /** Seed in-memory store for local / mock flows. */
 export function seedMemoryMember(member: TripMember): void {
   memoryInsertMember(member);

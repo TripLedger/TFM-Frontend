@@ -9,6 +9,7 @@ import { formatCurrency } from "@/lib/currency";
 import { isLineItemFullyAssigned, type LineItemWithSplit } from "@/lib/expenses";
 import { cn } from "@/lib/utils";
 import type { TripMember } from "@/types";
+import { AppImage } from "@/components/media";
 
 interface LineItemAssignCardProps {
   item: LineItemWithSplit;
@@ -78,8 +79,7 @@ export function LineItemAssignCard({
                   }}
                 >
                   {member.avatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <AppImage
                       src={member.avatarUrl}
                       alt=""
                       className="h-full w-full object-cover"

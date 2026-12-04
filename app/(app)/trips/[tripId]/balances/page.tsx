@@ -17,7 +17,8 @@ import {
   SettlementConfirmSheet,
   SettledSection,
 } from "@/features/settlements";
-import { Spinner } from "@/components/ui/Spinner";
+import { BalancesSkeleton } from "@/features/balances/BalancesSkeleton";
+import { PreHydrationSkeleton, usePreHydration } from "@/components/hydration";
 import {
   useActiveTrip,
   useBalanceStore,
@@ -69,12 +70,35 @@ export default function BalancesPage({ params }: BalancesPageProps) {
 
   const currency = trip?.baseCurrency ?? "NGN";
 
+  // Which of this page's three requests have finished, keyed by trip.
+  const [doneFor, setDoneFor] = useState<{
+    tripId: string;
+    detail: boolean;
+    expenses: boolean;
+    settlements: boolean;
+  }>({ tripId, detail: false, expenses: false, settlements: false });
+
   useEffect(() => {
     // Clear any stale invite token so layout resolver cannot replace this route.
     useTripStore.getState().clearPendingInvite();
-    void useTripStore.getState().fetchTripDetail(tripId, { silent: true });
-    void useExpenseStore.getState().fetchExpenses(tripId);
-    void fetchSettlementHistory(tripId);
+    let cancelled = false;
+    const markDone = (key: "detail" | "expenses" | "settlements") => () => {
+      if (cancelled) return;
+      setDoneFor((prev) =>
+        prev.tripId === tripId
+          ? { ...prev, [key]: true }
+          : { tripId, detail: false, expenses: false, settlements: false, [key]: true }
+      );
+    };
+    void useTripStore
+      .getState()
+      .fetchTripDetail(tripId, { silent: true })
+      .finally(markDone("detail"));
+    void useExpenseStore.getState().fetchExpenses(tripId).finally(markDone("expenses"));
+    void fetchSettlementHistory(tripId).finally(markDone("settlements"));
+    return () => {
+      cancelled = true;
+    };
   }, [tripId, fetchSettlementHistory]);
 
   useEffect(() => {
@@ -180,7 +204,20 @@ export default function BalancesPage({ params }: BalancesPageProps) {
     [tripId, currency, currentUserId, memberById, openBottomSheet]
   );
 
-  const showLoading = isCalculating && snapshot.memberBalances.length === 0;
+  // Pre-hydration: members (2) + expenses (2) + settlement history (1).
+  // Members + expenses = 80% → balances are computable, so the page shows and
+  // settlement history keeps loading in the background. Cached data counts.
+  const done = doneFor.tripId === tripId ? doneFor : null;
+  const { hydrated, progress } = usePreHydration(
+    [
+      { ready: Boolean(done?.detail) || (Boolean(trip) && members.some((m) => m.tripId === tripId)), weight: 2 },
+      { ready: Boolean(done?.expenses) || expenses !== undefined, weight: 2 },
+      { ready: Boolean(done?.settlements) || settlements.length > 0, weight: 1 },
+    ],
+    { resetKey: tripId }
+  );
+  const showLoading =
+    !hydrated || (isCalculating && snapshot.memberBalances.length === 0);
 
   const handleBack = useCallback(() => {
     if (typeof window !== "undefined" && window.history.length > 1) {
@@ -225,9 +262,11 @@ export default function BalancesPage({ params }: BalancesPageProps) {
       </header>
 
       {showLoading ? (
-        <div className="flex flex-1 items-center justify-center">
-          <Spinner size="lg" />
-        </div>
+        <PreHydrationSkeleton progress={progress}>
+          <div className="px-6 pt-5">
+            <BalancesSkeleton />
+          </div>
+        </PreHydrationSkeleton>
       ) : (
         <div className="flex-1 overflow-y-auto px-6 pb-28 pt-5">
           <YourPositionCard

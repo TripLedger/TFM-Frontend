@@ -10,6 +10,7 @@ import { equalShareSplitMap } from "@/lib/expenses";
 import { cn } from "@/lib/utils";
 import { useCloseBottomSheet } from "@/store";
 import type { TripMember } from "@/types";
+import { AppImage } from "@/components/media";
 
 interface LineItemMemberPickerSheetProps {
   itemName: string;
@@ -134,8 +135,7 @@ export function LineItemMemberPickerSheet({
                 style={{ backgroundColor: bgColor }}
               >
                 {member.avatarUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <AppImage
                     src={member.avatarUrl}
                     alt=""
                     className="h-8 w-8 rounded-full object-cover"

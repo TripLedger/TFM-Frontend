@@ -36,6 +36,7 @@ import {
   useUser,
 } from "@/store";
 import type { ExpenseCategory, ExpenseSplit } from "@/types";
+import { AppImage } from "@/components/media";
 
 interface NewExpensePageProps {
   params: { tripId: string };
@@ -405,8 +406,7 @@ export default function NewExpensePage({ params }: NewExpensePageProps) {
                       focusRing
                     )}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <AppImage
                       src={receiptImageUrl}
                       alt="Receipt"
                       className="h-full w-full object-cover"
@@ -470,8 +470,7 @@ export default function NewExpensePage({ params }: NewExpensePageProps) {
           aria-modal
           aria-label="Receipt photo"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <AppImage
             src={receiptImageUrl}
             alt="Receipt"
             className="max-h-full max-w-full rounded-[12px]"

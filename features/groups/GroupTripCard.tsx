@@ -5,7 +5,8 @@ import { GROUP_DETAIL_ICONS } from "./groupDetailStyles";
 import { formatFigmaTripCardDate } from "./tripDateFormat";
 import type { GroupTripView } from "./mockGroupFriendsData";
 import { cn } from "@/lib/utils";
-import Image from "next/image";
+import { AppNextImage as Image } from "@/components/media";
+import { AppImage } from "@/components/media";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5921B5] focus-visible:ring-offset-2 focus-visible:ring-offset-white";
@@ -29,7 +30,7 @@ export function GroupTripCard({ trip, href }: GroupTripCardProps) {
         src={trip.coverSrc}
         alt=""
         fill
-        sizes="100vw"
+        sizes="(min-width: 768px) 430px, 100vw"
         className="object-cover object-center"
       />
       <div
@@ -52,8 +53,7 @@ export function GroupTripCard({ trip, href }: GroupTripCardProps) {
           {trip.name}
         </h3>
         <p className="mt-1 flex items-center gap-1.5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <AppImage
             src={GROUP_DETAIL_ICONS.mapPin}
             alt=""
             width={12}
@@ -67,8 +67,7 @@ export function GroupTripCard({ trip, href }: GroupTripCardProps) {
         </p>
         {dateLabel ? (
           <p className="mt-0.5 flex items-center gap-1.5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <AppImage
               src={GROUP_DETAIL_ICONS.calendar}
               alt=""
               width={12}

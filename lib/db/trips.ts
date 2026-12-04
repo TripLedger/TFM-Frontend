@@ -2,8 +2,10 @@ import type { Trip, TripMember } from "@/types";
 import type { AuthUser } from "@/store/authStore";
 import {
   fetchMembersForTrip,
+  getLocalTripMember,
   seedMemoryMember,
 } from "@/lib/db/members";
+import { encodeInviteSegment, parseInviteSegment } from "@/lib/invite-payload";
 import { emitMemberJoinedNotifications } from "@/lib/notifications/emit";
 import {
   readLocalJson,
@@ -81,11 +83,24 @@ function memoryFetchTrip(tripId: string): Trip | null {
 
 function memoryLookupByToken(token: string): Trip | null {
   hydrateTripsFromLocal();
-  const normalized = decodeURIComponent(token).trim();
   for (const trip of memoryTrips.values()) {
-    if (trip.inviteToken === normalized) return trip;
+    if (trip.inviteToken === token) return trip;
   }
   return null;
+}
+
+/**
+ * Shareable `/join/…` segment for a token: the token plus a snapshot of the
+ * trip + organizer so friends on other devices can join (see lib/invite-payload).
+ * Falls back to the bare token if this device doesn't know the trip.
+ */
+export function buildInviteSegment(inviteToken: string, fallbackTrip?: Trip | null): string {
+  const trip =
+    memoryLookupByToken(inviteToken) ??
+    (fallbackTrip?.inviteToken === inviteToken ? fallbackTrip : null);
+  if (!trip) return inviteToken;
+  const organizer = getLocalTripMember(trip.id, trip.createdBy);
+  return encodeInviteSegment(trip, organizer);
 }
 
 /** Clear persisted + in-memory trips (e.g. on sign out). */
@@ -118,8 +133,18 @@ export async function joinTripViaToken(
   token: string,
   user: AuthUser
 ): Promise<JoinTripResult> {
-  const normalized = decodeURIComponent(token).trim();
-  const trip = memoryLookupByToken(normalized);
+  const { token: normalized, invite } = parseInviteSegment(token);
+  let trip = normalized ? memoryLookupByToken(normalized) : null;
+
+  // Friend's device: rebuild the trip from the snapshot carried in the link.
+  if (!trip && invite) {
+    trip = invite.trip;
+    memoryUpsertTrip(trip, trip.createdBy);
+    if (invite.organizer && !getLocalTripMember(trip.id, trip.createdBy)) {
+      seedMemoryMember(invite.organizer);
+    }
+  }
+
   if (!trip) {
     return { ok: false, error: "INVALID_TOKEN" };
   }

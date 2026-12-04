@@ -36,6 +36,7 @@ import {
 import { TripDatePicker, formatCustomiseTripDate } from "./TripDatePicker";
 import { TripTimePicker, formatTripTimeField } from "./TripTimePicker";
 import { getPlaceAddress } from "./outingFormat";
+import { AppImage } from "@/components/media";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5921B5] focus-visible:ring-offset-2 focus-visible:ring-offset-white";
@@ -394,8 +395,7 @@ export function CustomiseTripScreen({
                         )}
                       >
                         <span className="flex min-w-0 items-center gap-1.5">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
+                          <AppImage
                             src={GROUP_DETAIL_ICONS.calendar}
                             alt=""
                             width={14}

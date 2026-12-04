@@ -25,6 +25,7 @@ import {
   normalizeKycStatus,
   type KycStatus,
 } from "./kyc";
+import { AppImage } from "@/components/media";
 
 const geistClass =
   "[font-family:var(--font-geist-sans),Geist,system-ui,sans-serif]";
@@ -140,8 +141,7 @@ function ProfileAvatar({
     <div className="relative h-[72px] w-[72px] shrink-0">
       <div className="h-full w-full overflow-hidden rounded-full bg-[#EDE7F6]">
         {photo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo} alt={name} className="h-full w-full object-cover" />
+          <AppImage src={photo} alt={name} className="h-full w-full object-cover" />
         ) : (
           <div
             className="flex h-full w-full items-center justify-center"

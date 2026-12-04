@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback } from "react";
 import { getInviteUrl } from "./inviteUrl";
+import { copyText } from "@/lib/clipboard";
+import { useCopy } from "@/components/copy";
 import { useAddToast } from "@/store";
 import type { DeviceContact } from "./useDeviceContacts";
 
@@ -10,6 +12,10 @@ export type ShareChannel =
   | "mail"
   | "whatsapp"
   | "twitter"
+  | "telegram"
+  | "instagram"
+  | "snapchat"
+  | "facebook"
   | "messenger";
 
 interface UseInviteShareOptions {
@@ -24,60 +30,18 @@ function digitsOnly(value: string): string {
 export function useInviteShare({ inviteToken, tripName }: UseInviteShareOptions) {
   const addToast = useAddToast();
   const inviteUrl = inviteToken ? getInviteUrl(inviteToken) : "";
-  const [copied, setCopied] = useState(false);
-  const copyResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (copyResetRef.current) clearTimeout(copyResetRef.current);
-    };
-  }, []);
+  const { copy, copied } = useCopy();
 
   const shareText = `Join ${tripName} on Tabr`;
   const canNativeShare =
     typeof navigator !== "undefined" && typeof navigator.share === "function";
 
-  const copyInviteUrl = useCallback(async () => {
-    if (!inviteUrl) return false;
-
-    try {
-      await navigator.clipboard.writeText(inviteUrl);
-      return true;
-    } catch {
-      try {
-        const textarea = document.createElement("textarea");
-        textarea.value = inviteUrl;
-        textarea.setAttribute("readonly", "");
-        textarea.style.position = "absolute";
-        textarea.style.left = "-9999px";
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textarea);
-        return true;
-      } catch {
-        return false;
-      }
-    }
-  }, [inviteUrl]);
+  const copyInviteUrl = useCallback(() => copyText(inviteUrl), [inviteUrl]);
 
   const handleCopy = useCallback(async () => {
     if (!inviteUrl) return;
-
-    const ok = await copyInviteUrl();
-    if (!ok) {
-      addToast({
-        message: "Couldn't copy the link. Please try again.",
-        variant: "error",
-        duration: 3000,
-      });
-      return;
-    }
-
-    setCopied(true);
-    if (copyResetRef.current) clearTimeout(copyResetRef.current);
-    copyResetRef.current = setTimeout(() => setCopied(false), 1800);
-  }, [inviteUrl, copyInviteUrl, addToast]);
+    await copy(inviteUrl, "Link copied");
+  }, [inviteUrl, copy]);
 
   const handleNativeShare = useCallback(async () => {
     if (!inviteUrl) return;
@@ -145,25 +109,78 @@ export function useInviteShare({ inviteToken, tripName }: UseInviteShareOptions)
         }
         case "twitter":
           window.open(
-            `https://twitter.com/intent/tweet?text=${encodedBody}`,
+            `https://x.com/intent/post?text=${encodedBody}`,
             "_blank",
             "noopener,noreferrer"
           );
           break;
-        case "messenger":
+        case "snapchat":
+          // Snap's web share entry point — opens Snapchat with the link attached.
           window.open(
-            `https://www.facebook.com/dialog/send?link=${encodeURIComponent(
+            `https://www.snapchat.com/scan?attachmentUrl=${encodeURIComponent(
               inviteUrl
-            )}&redirect_uri=${encodeURIComponent(inviteUrl)}`,
+            )}`,
             "_blank",
             "noopener,noreferrer"
           );
           break;
+        case "instagram":
+          // Instagram has no "prefill a message" link. On phones, the system
+          // share sheet hands the link straight to Instagram's own share target.
+          if (typeof navigator.share === "function") {
+            void handleNativeShare();
+            break;
+          }
+          // No share sheet (desktop): copy, then open Instagram DMs to paste.
+          void copyInviteUrl().then((ok) => {
+            addToast({
+              message: ok
+                ? "Link copied — paste it in your Instagram chat"
+                : "Open Instagram and paste your invite link",
+              variant: "info",
+              duration: 3200,
+            });
+            window.location.href = "https://www.instagram.com/direct/inbox/";
+          });
+          break;
+        case "telegram":
+          window.open(
+            `https://t.me/share/url?url=${encodeURIComponent(
+              inviteUrl
+            )}&text=${encodeURIComponent(shareText)}`,
+            "_blank",
+            "noopener,noreferrer"
+          );
+          break;
+        case "facebook":
+          window.open(
+            `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+              inviteUrl
+            )}`,
+            "_blank",
+            "noopener,noreferrer"
+          );
+          break;
+        case "messenger": {
+          // facebook.com/dialog/send needs a registered FB app_id and fails
+          // silently without one — use the Messenger app link on phones.
+          const isMobile =
+            typeof navigator !== "undefined" &&
+            /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+          if (isMobile) {
+            window.location.href = `fb-messenger://share/?link=${encodeURIComponent(
+              inviteUrl
+            )}`;
+          } else {
+            void handleNativeShare();
+          }
+          break;
+        }
         default:
           void handleNativeShare();
       }
     },
-    [inviteUrl, shareText, handleNativeShare]
+    [inviteUrl, shareText, handleNativeShare, copyInviteUrl, addToast]
   );
 
   /** Prefer SMS / email for a contact; otherwise fall back to the system share sheet. */

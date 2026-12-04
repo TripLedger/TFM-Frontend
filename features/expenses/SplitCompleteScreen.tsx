@@ -16,6 +16,7 @@ import {
 } from "./lightExpenseChrome";
 import { splitOutingEqually } from "./outingSplit";
 import { useOutingBill } from "./useOutingBill";
+import { AppImage } from "@/components/media";
 
 interface SplitCompleteScreenProps {
   groupId: string;
@@ -91,8 +92,7 @@ export function SplitCompleteScreen({
                   className="flex items-center gap-3.5 rounded-[16px] bg-white px-4 py-3.5 shadow-[0_1px_3px_rgba(21,19,26,0.05)]"
                 >
                   {member.avatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <AppImage
                       src={member.avatarUrl}
                       alt=""
                       width={40}

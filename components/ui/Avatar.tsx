@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { AppImage } from "@/components/media";
 
 interface AvatarProps {
   name: string;
@@ -36,7 +37,7 @@ function getColorFromName(name: string): string {
 export function Avatar({ name, src, size = "md", className }: AvatarProps) {
   if (src) {
     return (
-      <img
+      <AppImage
         src={src}
         alt={name}
         className={cn(

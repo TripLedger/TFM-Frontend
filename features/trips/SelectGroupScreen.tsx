@@ -17,6 +17,7 @@ import {
   tripsToSelectGroupViews,
   type SelectGroupView,
 } from "./mockSelectGroups";
+import { AppImage } from "@/components/media";
 
 const geistClass =
   "[font-family:var(--font-geist-sans),Geist,system-ui,sans-serif]";
@@ -101,8 +102,7 @@ export function SelectGroupScreen({
       >
         <label className="flex min-w-0 flex-1 items-center gap-2">
           <span className="sr-only">Search groups</span>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <AppImage
             src="/tabr/home/icons/search.svg"
             alt=""
             width={16}

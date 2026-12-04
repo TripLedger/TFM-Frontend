@@ -7,7 +7,8 @@ import {
   figmaUserAvatarAt,
 } from "./figmaUserAvatars";
 import type { Trip, TripMember } from "@/types";
-import Image from "next/image";
+import { AppNextImage as Image } from "@/components/media";
+import { AppImage } from "@/components/media";
 
 /** Figma home group card fallback when a group has no custom cover. */
 const DEFAULT_COVER_SRC = "/tabr/home/images/group-cover.webp";
@@ -78,7 +79,7 @@ export function GroupCard({
         src={coverSrc}
         alt=""
         fill
-        sizes="100vw"
+        sizes="(min-width: 768px) 430px, 100vw"
         className="object-cover object-center"
       />
       <div
@@ -104,8 +105,7 @@ export function GroupCard({
           aria-label={`${friendCount} members`}
         >
           {faces.map((src, index) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <AppImage
               key={`${src}-${index}`}
               src={src}
               alt=""

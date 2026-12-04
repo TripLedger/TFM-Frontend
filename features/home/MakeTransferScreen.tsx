@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Copy } from "lucide-react";
+import { CopyIcon, useCopy } from "@/components/copy";
 import { AuthBackButton, authStackCtaClass } from "@/features/auth";
 import { cn } from "@/lib/utils";
 
@@ -18,26 +18,12 @@ const PLACEHOLDER_ACCOUNT_NUMBER = "2398571120";
  */
 export function MakeTransferScreen() {
   const router = useRouter();
-  const [copied, setCopied] = useState(false);
-  const copyResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { copy, copied } = useCopy();
 
-  useEffect(() => {
-    return () => {
-      if (copyResetRef.current) clearTimeout(copyResetRef.current);
-    };
-  }, []);
-
-  const copyAccountNumber = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(PLACEHOLDER_ACCOUNT_NUMBER);
-    } catch {
-      return;
-    }
-
-    setCopied(true);
-    if (copyResetRef.current) clearTimeout(copyResetRef.current);
-    copyResetRef.current = setTimeout(() => setCopied(false), 2000);
-  }, []);
+  const copyAccountNumber = useCallback(
+    () => copy(PLACEHOLDER_ACCOUNT_NUMBER, "Account number copied"),
+    [copy]
+  );
 
   return (
     <div
@@ -100,15 +86,7 @@ export function MakeTransferScreen() {
             )}
             aria-label={copied ? "Account number copied" : "Copy account number"}
           >
-            {copied ? (
-              <Check
-                className="h-[18px] w-[18px] text-[#10B981]"
-                strokeWidth={2.25}
-                aria-hidden
-              />
-            ) : (
-              <Copy className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />
-            )}
+            <CopyIcon copied={copied} copyClassName="text-[#15131A]" />
           </button>
         </div>
       </section>

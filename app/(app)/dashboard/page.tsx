@@ -11,6 +11,8 @@ import {
   GroupCreatedFlow,
   NewUserHome,
 } from "@/features/home";
+import { HomeSkeleton } from "@/features/home/HomeSkeleton";
+import { PreHydrationGate } from "@/components/hydration";
 import { fetchMembersForTrip } from "@/lib/db/members";
 import {
   useNotificationStore,
@@ -25,18 +27,28 @@ function DashboardContent() {
   const previewExisting =
     searchParams.get("preview") === "existing" ||
     searchParams.get("preview") === "created";
-  const { user } = useAuthSession();
+  const { user, isLoading: authLoading } = useAuthSession();
   const trips = useTrips();
   const fetchTrips = useTripStore((s) => s.fetchTrips);
   const unreadCount = useUnreadCount();
   const fetchNotifications = useNotificationStore((s) => s.fetchNotifications);
+  const notificationsFetched = useNotificationStore((s) => s.hasFetched);
   const [membersByTrip, setMembersByTrip] = useState<
     Record<string, TripMember[]>
   >({});
+  const [tripsFetched, setTripsFetched] = useState(false);
+  const [membersKey, setMembersKey] = useState<string | null>(null);
+  const tripIdsKey = trips.map((t) => t.id).join(",");
 
   useEffect(() => {
     if (previewExisting || !user?.onboardingComplete) return;
-    void fetchTrips(user);
+    let cancelled = false;
+    void fetchTrips(user).finally(() => {
+      if (!cancelled) setTripsFetched(true);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [previewExisting, user?.id, user?.onboardingComplete, fetchTrips, user]);
 
   useEffect(() => {
@@ -57,6 +69,7 @@ function DashboardContent() {
       );
       if (cancelled) return;
       setMembersByTrip(Object.fromEntries(entries));
+      setMembersKey(trips.map((t) => t.id).join(","));
     })();
 
     return () => {
@@ -101,9 +114,32 @@ function DashboardContent() {
     );
   }
 
+  // Pre-hydration: hold the skeleton until ~70% of home data has arrived so
+  // slow networks don't flash the empty "new user" home before trips load.
+  const skipGate =
+    previewExisting || (!authLoading && !user?.onboardingComplete);
+  // Revisits: trips already in the store count as arrived (no skeleton flash).
+  const tripsReady = tripsFetched || trips.length > 0;
+  const hydrationSources = skipGate
+    ? []
+    : [
+        { ready: tripsReady, weight: 3 },
+        {
+          ready: tripsReady && (trips.length === 0 || membersKey === tripIdsKey),
+          weight: 1,
+        },
+        { ready: notificationsFetched, weight: 1 },
+      ];
+
   return (
     <>
-      {home}
+      <PreHydrationGate
+        tone="light"
+        sources={hydrationSources}
+        skeleton={<HomeSkeleton />}
+      >
+        {home}
+      </PreHydrationGate>
       <GroupCreatedFlow />
     </>
   );

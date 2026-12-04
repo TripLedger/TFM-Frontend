@@ -7,9 +7,11 @@ import { AuthBackButton } from "@/features/auth";
 import {
   useNotificationStore,
   useNotifications,
+  useNotificationsFetched,
   useNotificationsLoading,
   useUser,
 } from "@/store";
+import { usePreHydration } from "@/components/hydration";
 import { cn } from "@/lib/utils";
 import type { Notification } from "@/types";
 import { NotificationActionMenu } from "./NotificationActionMenu";
@@ -57,6 +59,7 @@ export function NotificationsScreen() {
   const user = useUser();
   const notifications = useNotifications();
   const isLoading = useNotificationsLoading();
+  const hasFetched = useNotificationsFetched();
   const fetchNotifications = useNotificationStore((s) => s.fetchNotifications);
   const markAllRead = useNotificationStore((s) => s.markAllRead);
   const markOneRead = useNotificationStore((s) => s.markOneRead);
@@ -128,7 +131,12 @@ export function NotificationsScreen() {
     void clearAll(userId);
   };
 
-  const showSkeleton = isLoading && notifications.length === 0;
+  // Pre-hydration: hold the skeleton until the first fetch lands so the empty
+  // state never flashes before data on slow networks.
+  const { hydrated } = usePreHydration([
+    { ready: hasFetched || notifications.length > 0 },
+  ]);
+  const showSkeleton = !hydrated || (isLoading && notifications.length === 0);
   const hasAny = GROUP_ORDER.some((key) => groups[key].length > 0);
 
   return (

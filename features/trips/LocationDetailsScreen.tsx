@@ -8,11 +8,12 @@ import { HomeProfileAvatarLink } from "@/features/home";
 import { GROUP_DETAIL_ICONS } from "@/features/groups/groupDetailStyles";
 import { useAddToast } from "@/store";
 import { cn } from "@/lib/utils";
-import Image from "next/image";
+import { AppNextImage as Image } from "@/components/media";
 import {
   getExploreDestinationDetailImage,
   type ExploreDestination,
 } from "./mockExploreDestinations";
+import { AppImage } from "@/components/media";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent";
@@ -85,7 +86,7 @@ export function LocationDetailsScreen({
         alt=""
         fill
         priority
-        sizes="100vw"
+        sizes="(min-width: 768px) 430px, 100vw"
         className="object-cover object-center"
       />
       <div
@@ -129,8 +130,7 @@ export function LocationDetailsScreen({
           </h1>
 
           <p className="mt-2 flex items-center gap-1.5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <AppImage
               src={GROUP_DETAIL_ICONS.mapPin}
               alt=""
               width={12}

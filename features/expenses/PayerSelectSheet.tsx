@@ -8,6 +8,7 @@ import {
 import { useCloseBottomSheet } from "@/store";
 import { cn } from "@/lib/utils";
 import type { TripMember } from "@/types";
+import { AppImage } from "@/components/media";
 
 interface PayerSelectSheetProps {
   members: TripMember[];
@@ -49,7 +50,7 @@ export function PayerSelectSheet({
               style={{ backgroundColor: bgColor }}
             >
               {member.avatarUrl ? (
-                <img
+                <AppImage
                   src={member.avatarUrl}
                   alt=""
                   className="h-8 w-8 rounded-full object-cover"
@@ -95,7 +96,7 @@ export function PayerRow({ member, onClick }: PayerRowProps) {
         style={{ backgroundColor: bgColor }}
       >
         {member.avatarUrl ? (
-          <img
+          <AppImage
             src={member.avatarUrl}
             alt=""
             className="h-8 w-8 rounded-full object-cover"

@@ -17,6 +17,7 @@ import {
 } from "./lightExpenseChrome";
 import { getOutingSplitCrew } from "./outingSplit";
 import { useOutingBill } from "./useOutingBill";
+import { AppImage } from "@/components/media";
 
 interface AssignByItemScreenProps {
   groupId: string;
@@ -101,8 +102,7 @@ export function AssignByItemScreen({
                 >
                   <div className="flex items-center gap-3.5">
                     {member.avatarUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
+                      <AppImage
                         src={member.avatarUrl}
                         alt=""
                         width={40}

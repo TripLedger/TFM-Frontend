@@ -15,6 +15,7 @@ import {
   type ScanResult,
 } from "@/store";
 import type { ExpenseCategory } from "@/types";
+import { AppImage } from "@/components/media";
 
 interface ScanPageProps {
   params: { tripId: string };
@@ -417,7 +418,7 @@ export default function ScanReceiptPage({ params }: ScanPageProps) {
         <div className="absolute inset-0">
           {backdropUrl && (
             /* eslint-disable-next-line @next/next/no-img-element */
-            <img
+            <AppImage
               src={backdropUrl}
               alt=""
               aria-hidden

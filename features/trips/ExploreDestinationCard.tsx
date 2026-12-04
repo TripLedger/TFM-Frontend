@@ -4,7 +4,8 @@ import { Star } from "lucide-react";
 import { GROUP_DETAIL_ICONS } from "@/features/groups/groupDetailStyles";
 import { cn } from "@/lib/utils";
 import type { ExploreDestination } from "./mockExploreDestinations";
-import Image from "next/image";
+import { AppNextImage as Image } from "@/components/media";
+import { AppImage } from "@/components/media";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5921B5] focus-visible:ring-offset-2 focus-visible:ring-offset-white";
@@ -40,7 +41,7 @@ export function ExploreDestinationCard({
         src={destination.imageSrc}
         alt=""
         fill
-        sizes="100vw"
+        sizes="(min-width: 768px) 430px, 100vw"
         className="object-cover"
       />
       <div
@@ -53,8 +54,7 @@ export function ExploreDestinationCard({
           {destination.name}
         </h3>
         <p className="mt-0.5 flex items-center gap-1">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <AppImage
             src={GROUP_DETAIL_ICONS.mapPin}
             alt=""
             width={12}

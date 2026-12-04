@@ -7,7 +7,8 @@ import { FIGMA_HERO_AVATAR_CLUSTER } from "@/features/home/figmaUserAvatars";
 import { GROUP_HERO_COVER } from "./mockGroupFriendsData";
 import { groupDetailHeroFocusRing } from "./groupDetailStyles";
 import { cn } from "@/lib/utils";
-import Image from "next/image";
+import { AppNextImage as Image } from "@/components/media";
+import { AppImage } from "@/components/media";
 
 interface GroupDetailHeroProps {
   groupName: string;
@@ -41,12 +42,12 @@ export function GroupDetailHero({
   return (
     <>
       <div className="absolute inset-0 z-0 overflow-hidden bg-[var(--new-bg,#FAFAFA)]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <Image
           src={GROUP_HERO_COVER}
           alt=""
           fill
-          sizes="100vw"
+          priority
+          sizes="(min-width: 768px) 430px, 100vw"
           className="object-cover object-center"
         />
         <div
@@ -69,8 +70,7 @@ export function GroupDetailHero({
         >
           <div className="flex items-center justify-center pl-2" aria-hidden>
             {FIGMA_HERO_AVATAR_CLUSTER.map((src, index) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <AppImage
                 key={`${src}-${index}`}
                 src={src}
                 alt=""

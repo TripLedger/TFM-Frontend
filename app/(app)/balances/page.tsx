@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Scale } from "lucide-react";
 import { useAuthSession } from "@/features/auth";
 import { BalancesSkeleton } from "@/features/balances/BalancesSkeleton";
+import { PreHydrationGate } from "@/components/hydration";
 import { BalancesSummaryCard } from "@/features/balances/BalancesSummaryCard";
 import { TripBalanceCard } from "@/features/balances/TripBalanceCard";
 import { fetchMembersForTrip } from "@/lib/db/members";
@@ -77,7 +78,7 @@ function EmptyState() {
 }
 
 export default function GlobalBalancesPage() {
-  const { user } = useAuthSession();
+  const { user, isLoading: authLoading } = useAuthSession();
   const trips = useTrips();
   const tripsLoading = useTripsLoading();
   const homeCurrency = useHomeCurrency();
@@ -97,10 +98,17 @@ export default function GlobalBalancesPage() {
     useTripStore.getState().clearPendingInvite();
   }, []);
 
+  const [tripsFetched, setTripsFetched] = useState(false);
+
   useEffect(() => {
-    if (user?.onboardingComplete) {
-      void fetchTrips(user);
-    }
+    if (!user?.onboardingComplete) return;
+    let cancelled = false;
+    void fetchTrips(user).finally(() => {
+      if (!cancelled) setTripsFetched(true);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [user?.id, user?.onboardingComplete, fetchTrips]);
 
   useEffect(() => {
@@ -145,14 +153,22 @@ export default function GlobalBalancesPage() {
     };
   }, [trips]);
 
-  const balancesReady =
-    trips.length > 0 &&
-    trips.every((trip) => trip.id in balancesByTrip);
-
-  const showSkeleton =
-    tripsLoading ||
-    isFetchingAll ||
-    (trips.length > 0 && Boolean(user?.id) && !balancesReady);
+  // Pre-hydration: trip list (2) + every trip's balance (3, shared). The page
+  // reveals at ~70% and the remaining balances keep loading in the background.
+  const tripsReady = (tripsFetched && !tripsLoading) || trips.length > 0;
+  const perTripWeight = trips.length > 0 ? 3 / trips.length : 3;
+  const hydrationSources =
+    !authLoading && !user?.onboardingComplete
+      ? []
+      : [
+          { ready: tripsReady, weight: 2 },
+          ...(trips.length > 0
+            ? trips.map((trip) => ({
+                ready: trip.id in balancesByTrip,
+                weight: perTripWeight,
+              }))
+            : [{ ready: tripsReady && !isFetchingAll, weight: 3 }]),
+        ];
 
   let enterIndex = 0;
   const stagger = () => ({
@@ -181,11 +197,15 @@ export default function GlobalBalancesPage() {
       </header>
 
       <div className="relative z-10 flex flex-1 flex-col px-6">
-        {showSkeleton ? (
-          <div className="mt-5">
-            <BalancesSkeleton />
-          </div>
-        ) : trips.length === 0 ? (
+        <PreHydrationGate
+          sources={hydrationSources}
+          skeleton={
+            <div className="mt-5">
+              <BalancesSkeleton />
+            </div>
+          }
+        >
+        {trips.length === 0 ? (
           <EmptyState />
         ) : (
           <>
@@ -242,6 +262,7 @@ export default function GlobalBalancesPage() {
             </div>
           </>
         )}
+        </PreHydrationGate>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { AppImage } from "@/components/media";
 
 const AVATARS = {
   left: {
@@ -22,8 +23,7 @@ const AVATARS = {
 
 function AvatarImg({ src, alt }: { src: string; alt: string }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <AppImage
       src={src}
       alt={alt}
       width={80}

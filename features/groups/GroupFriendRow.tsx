@@ -3,6 +3,7 @@
 import { groupDetailFocusRing } from "./groupDetailStyles";
 import { cn } from "@/lib/utils";
 import type { TripMember } from "@/types";
+import { AppImage } from "@/components/media";
 
 interface GroupFriendRowProps {
   member: TripMember;
@@ -24,8 +25,7 @@ export function GroupFriendRow({ member, email, onClick }: GroupFriendRowProps) 
       )}
     >
       {member.avatarUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <AppImage
           src={member.avatarUrl}
           alt=""
           width={40}

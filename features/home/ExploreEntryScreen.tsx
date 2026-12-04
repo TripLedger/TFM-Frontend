@@ -13,6 +13,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { Trip } from "@/types";
 import { figmaUserAvatarAt } from "./figmaUserAvatars";
+import { AppImage } from "@/components/media";
 
 const geistClass =
   "[font-family:var(--font-definitions-font-family-body,Geist)]";
@@ -146,8 +147,7 @@ function ExploreGroupRow({
         focusRing
       )}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <AppImage
         src={avatarSrc}
         alt=""
         width={48}

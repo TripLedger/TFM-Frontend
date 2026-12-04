@@ -1,9 +1,11 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check, ChevronLeft, Copy, Share } from "lucide-react";
+import { ChevronLeft, Share } from "lucide-react";
+import { CopyIcon, useCopy } from "@/components/copy";
+import { copyText } from "@/lib/clipboard";
 import { InviteLinkIcon } from "@/features/trips/InviteLinkIcon";
 import { getInviteDisplayUrl, getInviteUrl } from "@/features/trips/inviteUrl";
 import { cn } from "@/lib/utils";
@@ -39,63 +41,14 @@ function InvitePageContent({ tripId }: { tripId: string }) {
   const inviteUrl = inviteToken ? getInviteUrl(inviteToken) : "";
   const displayUrl = inviteToken ? getInviteDisplayUrl(inviteToken) : "";
 
-  const [copied, setCopied] = useState(false);
-  const [flashing, setFlashing] = useState(false);
-  const copyResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { copy, copied } = useCopy();
 
-  useEffect(() => {
-    return () => {
-      if (copyResetRef.current) clearTimeout(copyResetRef.current);
-    };
-  }, []);
-
-  const copyInviteUrl = useCallback(async () => {
-    if (!inviteUrl) return false;
-
-    try {
-      await navigator.clipboard.writeText(inviteUrl);
-      return true;
-    } catch {
-      try {
-        const textarea = document.createElement("textarea");
-        textarea.value = inviteUrl;
-        textarea.setAttribute("readonly", "");
-        textarea.style.position = "absolute";
-        textarea.style.left = "-9999px";
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textarea);
-        return true;
-      } catch {
-        return false;
-      }
-    }
-  }, [inviteUrl]);
+  const copyInviteUrl = useCallback(() => copyText(inviteUrl), [inviteUrl]);
 
   const handleCopy = useCallback(async () => {
     if (!inviteUrl) return;
-
-    const ok = await copyInviteUrl();
-    if (!ok) {
-      addToast({
-        message: "Couldn't copy the link. Please try again.",
-        variant: "error",
-      });
-      return;
-    }
-
-    setFlashing(false);
-    requestAnimationFrame(() => setFlashing(true));
-    setCopied(true);
-    addToast({ message: "Link copied", variant: "success", duration: 2500 });
-
-    if (copyResetRef.current) clearTimeout(copyResetRef.current);
-    copyResetRef.current = setTimeout(() => {
-      setCopied(false);
-      setFlashing(false);
-    }, 1500);
-  }, [inviteUrl, copyInviteUrl, addToast]);
+    await copy(inviteUrl, "Link copied");
+  }, [inviteUrl, copy]);
 
   const handleShare = useCallback(async () => {
     if (!inviteUrl) return;
@@ -213,8 +166,8 @@ function InvitePageContent({ tripId }: { tripId: string }) {
             "border border-[#ffffff0f] bg-[#13131A] px-4",
             "text-left transition-colors duration-fast ease-tally",
             focusRing,
-            "disabled:opacity-50",
-            flashing && "animate-invite-copy-flash"
+            "active:scale-[0.985]",
+            "disabled:opacity-50"
           )}
         >
           <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-[#94A3B8]">
@@ -227,17 +180,19 @@ function InvitePageContent({ tripId }: { tripId: string }) {
           />
 
           <span className="flex shrink-0 items-center gap-2 text-[14px] font-semibold">
-            {copied ? (
-              <>
-                <span className="text-[#10B981]">Copied</span>
-                <Check className="h-4 w-4 text-[#10B981] animate-check-pop" />
-              </>
-            ) : (
-              <>
-                <span className="text-[#F8F8FF]">Copy</span>
-                <Copy className="h-4 w-4 text-[#F8F8FF]" />
-              </>
-            )}
+            <span
+              className={cn(
+                "transition-colors duration-200",
+                copied ? "text-[#10B981]" : "text-[#F8F8FF]"
+              )}
+            >
+              {copied ? "Copied" : "Copy"}
+            </span>
+            <CopyIcon
+              copied={copied}
+              className="h-4 w-4"
+              copyClassName="text-[#F8F8FF]"
+            />
           </span>
         </button>
 

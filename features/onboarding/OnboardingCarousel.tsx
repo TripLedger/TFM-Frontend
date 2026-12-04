@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { AppNextImage as Image } from "@/components/media";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { OnboardingSlide } from "./onboardingSlides";
@@ -53,7 +53,7 @@ function SlideBackground({
         priority={isFirst}
         loading={isFirst ? "eager" : "lazy"}
         onLoad={isFirst ? onHeroLoaded : undefined}
-        sizes="100vw"
+        sizes="(min-width: 768px) 430px, 100vw"
         className="object-cover"
         style={{ objectPosition: slide.imagePosition ?? "50% 40%" }}
         quality={90}

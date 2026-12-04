@@ -716,10 +716,25 @@
   animation: shimmer 1.5s ease-in-out infinite;
 }
 
+.animate-shimmer-light {
+  background: linear-gradient(
+    90deg,
+    #ecebf1 0%,
+    #f6f5f9 50%,
+    #ecebf1 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-shimmer {
     animation: none;
     background: #1c1c27;
+  }
+  .animate-shimmer-light {
+    animation: none;
+    background: #ecebf1;
   }
 }
 
@@ -987,5 +1002,20 @@
 
   body:has(.mobile-frame-auth) {
     background: #050508;
+  }
+}
+
+/* "Appear whole" images (components/media): hidden until fully downloaded and
+   decoded, then shown in one go — never painted top-to-bottom. */
+img[data-app-img] {
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+img[data-app-img][data-loaded] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  img[data-app-img] {
+    transition: none;
   }
 }

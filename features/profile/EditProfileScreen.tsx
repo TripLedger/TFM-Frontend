@@ -15,6 +15,8 @@ import { cn } from "@/lib/utils";
 import { useAddToast, useAuthStore, useUser } from "@/store";
 import { EditPhotoSheet } from "./EditPhotoSheet";
 import { TakePhotoCamera } from "./TakePhotoCamera";
+import { AppImage } from "@/components/media";
+import { compressOrRead } from "@/lib/image-compress";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5921B5] focus-visible:ring-offset-2 focus-visible:ring-offset-white";
@@ -35,17 +37,9 @@ function isPersistableAvatar(url?: string | null): boolean {
   );
 }
 
+/** Avatars render ≤ 96px — 400px covers 3× screens at a fraction of the size. */
 function readFileAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") resolve(reader.result);
-      else reject(new Error("Could not read image"));
-    };
-    reader.onerror = () =>
-      reject(reader.error ?? new Error("Could not read image"));
-    reader.readAsDataURL(file);
-  });
+  return compressOrRead(file, { maxEdge: 400, quality: 0.85 });
 }
 
 /**
@@ -211,8 +205,7 @@ export function EditProfileScreen() {
           )}
         >
           {avatarPreview ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <AppImage
               src={avatarPreview}
               alt=""
               className="h-full w-full object-cover"
