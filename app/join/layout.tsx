@@ -12,13 +12,13 @@ export const metadata: Metadata = {
     siteName: "Tabr",
     title: "You're invited to a trip on Tabr",
     description: INVITE_DESCRIPTION,
-    images: [{ url: "/icon-512.png", width: 512, height: 512, alt: "Tabr" }],
+    images: [{ url: "/icon-512.png?v=2", width: 512, height: 512, alt: "Tabr" }],
   },
   twitter: {
     card: "summary",
     title: "You're invited to a trip on Tabr",
     description: INVITE_DESCRIPTION,
-    images: ["/icon-512.png"],
+    images: ["/icon-512.png?v=2"],
   },
 };
 
