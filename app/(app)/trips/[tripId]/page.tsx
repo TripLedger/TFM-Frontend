@@ -1,6 +1,8 @@
 "use client";
 
 import { Suspense } from "react";
+import { GroupDetailSkeleton } from "@/features/groups/GroupDetailSkeleton";
+import { PreHydrationFallback } from "@/components/hydration";
 import { GroupDetailScreen } from "@/features/groups";
 
 interface TripDetailPageProps {
@@ -9,7 +11,9 @@ interface TripDetailPageProps {
 
 export default function TripDetailPage({ params }: TripDetailPageProps) {
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={<PreHydrationFallback tone="light" skeleton={<GroupDetailSkeleton />} />}
+    >
       <GroupDetailScreen tripId={params.tripId} />
     </Suspense>
   );

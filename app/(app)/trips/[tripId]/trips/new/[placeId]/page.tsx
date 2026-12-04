@@ -4,6 +4,7 @@ import {
   getExploreDestinationById,
   LocationDetailsScreen,
 } from "@/features/trips";
+import { HeroDetailSkeleton, PreHydrationGate } from "@/components/hydration";
 
 interface LocationDetailsPageProps {
   params: { tripId: string; placeId: string };
@@ -23,9 +24,11 @@ export default function LocationDetailsPage({
   }
 
   return (
-    <LocationDetailsScreen
-      groupId={params.tripId}
-      destination={destination}
-    />
+    <PreHydrationGate tone="light" resetKey={params.placeId} skeleton={<HeroDetailSkeleton />}>
+      <LocationDetailsScreen
+        groupId={params.tripId}
+        destination={destination}
+      />
+    </PreHydrationGate>
   );
 }

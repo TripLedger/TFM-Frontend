@@ -1,6 +1,7 @@
 "use client";
 
 import { TripItineraryScreen } from "@/features/groups";
+import { HeroDetailSkeleton, PreHydrationGate } from "@/components/hydration";
 import {
   getPreviewNestedTrip,
   getPreviewTripEvents,
@@ -22,9 +23,11 @@ export default function NestedTripPage({ params }: NestedTripPageProps) {
   }
 
   return (
-    <TripItineraryScreen
-      trip={trip}
-      events={getPreviewTripEvents(params.itemId)}
-    />
+    <PreHydrationGate tone="light" resetKey={params.itemId} skeleton={<HeroDetailSkeleton />}>
+      <TripItineraryScreen
+        trip={trip}
+        events={getPreviewTripEvents(params.itemId)}
+      />
+    </PreHydrationGate>
   );
 }

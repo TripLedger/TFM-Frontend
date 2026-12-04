@@ -18,7 +18,7 @@ import {
   SettledSection,
 } from "@/features/settlements";
 import { BalancesSkeleton } from "@/features/balances/BalancesSkeleton";
-import { PreHydrationSkeleton, usePreHydration } from "@/components/hydration";
+import { PreHydrationGate } from "@/components/hydration";
 import {
   useActiveTrip,
   useBalanceStore,
@@ -208,16 +208,12 @@ export default function BalancesPage({ params }: BalancesPageProps) {
   // Members + expenses = 80% → balances are computable, so the page shows and
   // settlement history keeps loading in the background. Cached data counts.
   const done = doneFor.tripId === tripId ? doneFor : null;
-  const { hydrated, progress } = usePreHydration(
-    [
-      { ready: Boolean(done?.detail) || (Boolean(trip) && members.some((m) => m.tripId === tripId)), weight: 2 },
-      { ready: Boolean(done?.expenses) || expenses !== undefined, weight: 2 },
-      { ready: Boolean(done?.settlements) || settlements.length > 0, weight: 1 },
-    ],
-    { resetKey: tripId }
-  );
-  const showLoading =
-    !hydrated || (isCalculating && snapshot.memberBalances.length === 0);
+  const hydrationSources = [
+    { ready: Boolean(done?.detail) || (Boolean(trip) && members.some((m) => m.tripId === tripId)), weight: 2 },
+    { ready: Boolean(done?.expenses) || expenses !== undefined, weight: 2 },
+    { ready: Boolean(done?.settlements) || settlements.length > 0, weight: 1 },
+  ];
+  const calculating = isCalculating && snapshot.memberBalances.length === 0;
 
   const handleBack = useCallback(() => {
     if (typeof window !== "undefined" && window.history.length > 1) {
@@ -261,13 +257,16 @@ export default function BalancesPage({ params }: BalancesPageProps) {
         </h1>
       </header>
 
-      {showLoading ? (
-        <PreHydrationSkeleton progress={progress}>
-          <div className="px-6 pt-5">
+      <PreHydrationGate
+        sources={hydrationSources}
+        resetKey={tripId}
+        skeleton={
+          <div className="bg-[#0A0A0F] px-6 pt-5">
             <BalancesSkeleton />
           </div>
-        </PreHydrationSkeleton>
-      ) : (
+        }
+      >
+      {calculating ? null : (
         <div className="flex-1 overflow-y-auto px-6 pb-28 pt-5">
           <YourPositionCard
             state={positionState}
@@ -346,6 +345,7 @@ export default function BalancesPage({ params }: BalancesPageProps) {
           </div>
         </div>
       )}
+      </PreHydrationGate>
     </div>
   );
 }

@@ -12,7 +12,7 @@ import {
   NewUserHome,
 } from "@/features/home";
 import { HomeSkeleton } from "@/features/home/HomeSkeleton";
-import { PreHydrationGate } from "@/components/hydration";
+import { PreHydrationGate, PreHydrationFallback } from "@/components/hydration";
 import { fetchMembersForTrip } from "@/lib/db/members";
 import {
   useNotificationStore,
@@ -147,7 +147,9 @@ function DashboardContent() {
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={<PreHydrationFallback tone="light" skeleton={<HomeSkeleton />} />}
+    >
       <DashboardContent />
     </Suspense>
   );

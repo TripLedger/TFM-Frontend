@@ -1019,3 +1019,20 @@ img[data-app-img][data-loaded] {
     transition: none;
   }
 }
+
+/* Pre-hydration progress before JS loads: eases toward ~85% and waits. */
+@keyframes hydration-progress {
+  0% { width: 8%; }
+  40% { width: 55%; }
+  100% { width: 85%; }
+}
+.hydration-progress-indeterminate {
+  width: 8%;
+  animation: hydration-progress 8s cubic-bezier(0.1, 0.6, 0.2, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hydration-progress-indeterminate {
+    animation: none;
+    width: 40%;
+  }
+}

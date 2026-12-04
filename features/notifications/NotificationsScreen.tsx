@@ -11,7 +11,7 @@ import {
   useNotificationsLoading,
   useUser,
 } from "@/store";
-import { usePreHydration } from "@/components/hydration";
+import { PreHydrationGate } from "@/components/hydration";
 import { cn } from "@/lib/utils";
 import type { Notification } from "@/types";
 import { NotificationActionMenu } from "./NotificationActionMenu";
@@ -133,10 +133,8 @@ export function NotificationsScreen() {
 
   // Pre-hydration: hold the skeleton until the first fetch lands so the empty
   // state never flashes before data on slow networks.
-  const { hydrated } = usePreHydration([
-    { ready: hasFetched || notifications.length > 0 },
-  ]);
-  const showSkeleton = !hydrated || (isLoading && notifications.length === 0);
+  const hydrationSources = [{ ready: hasFetched || notifications.length > 0 }];
+  const stillLoading = isLoading && notifications.length === 0;
   const hasAny = GROUP_ORDER.some((key) => groups[key].length > 0);
 
   return (
@@ -190,7 +188,12 @@ export function NotificationsScreen() {
       </div>
 
       <div className="mt-6 flex flex-1 flex-col">
-        {showSkeleton ? (
+        <PreHydrationGate
+          tone="light"
+          sources={hydrationSources}
+          skeleton={<NotificationsSkeleton />}
+        >
+        {stillLoading ? (
           <NotificationsSkeleton />
         ) : !hasAny ? (
           <NotificationsEmptyState />
@@ -235,6 +238,7 @@ export function NotificationsScreen() {
             })}
           </div>
         )}
+        </PreHydrationGate>
       </div>
     </div>
   );

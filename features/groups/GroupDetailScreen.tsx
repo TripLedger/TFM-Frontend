@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { PreHydrationSkeleton, usePreHydration } from "@/components/hydration";
+import { PreHydrationGate } from "@/components/hydration";
 import { GroupDetailSkeleton } from "./GroupDetailSkeleton";
 import { ShareWithFriendsOverlay } from "@/features/home";
 import { GroupDetailHero } from "./GroupDetailHero";
@@ -94,42 +94,44 @@ export function GroupDetailScreen({ tripId }: GroupDetailScreenProps) {
 
   const groupTrips = isPreview ? getPreviewGroupTrips(tripId) : [];
 
-  // Pre-hydration: trip header (1) + member list (2). Cached revisits are
-  // already at 100% and render instantly; cold loads show the skeleton.
+  // Pre-hydration: trip header (1) + member list (2); the gate also waits on
+  // the hero cover and on-screen avatars before revealing the page.
   const detailFetched = detailFetchedFor === tripId;
   const membersCached = storeMembers.some((m) => m.tripId === tripId);
-  const { hydrated, progress } = usePreHydration(
-    isPreview
-      ? []
-      : [
-          { ready: Boolean(trip) || detailFetched, weight: 1 },
-          { ready: detailFetched || (Boolean(trip) && membersCached), weight: 2 },
-        ],
-    { resetKey: tripId }
-  );
+  const hydrationSources = isPreview
+    ? []
+    : [
+        { ready: Boolean(trip) || detailFetched, weight: 1 },
+        { ready: detailFetched || (Boolean(trip) && membersCached), weight: 2 },
+      ];
 
   const openInvite = () => {
     setMenuOpen(false);
     setShareOpen(true);
   };
 
-  if (!hydrated || (!trip && isLoading)) {
-    return (
-      <PreHydrationSkeleton progress={progress} tone="light">
-        <GroupDetailSkeleton />
-      </PreHydrationSkeleton>
-    );
-  }
+  const gate = (content: ReactNode) => (
+    <PreHydrationGate
+      tone="light"
+      sources={hydrationSources}
+      resetKey={tripId}
+      skeleton={<GroupDetailSkeleton />}
+    >
+      {content}
+    </PreHydrationGate>
+  );
 
   if (!trip) {
-    return (
-      <div className="flex min-h-dvh flex-1 items-center justify-center bg-[var(--new-bg,#FAFAFA)] px-6">
-        <p className="text-center text-[14px] text-[#716D7D]">Group not found.</p>
-      </div>
+    return gate(
+      isLoading ? null : (
+        <div className="flex min-h-dvh flex-1 items-center justify-center bg-[var(--new-bg,#FAFAFA)] px-6">
+          <p className="text-center text-[14px] text-[#716D7D]">Group not found.</p>
+        </div>
+      )
     );
   }
 
-  return (
+  return gate(
     <>
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--new-bg,#FAFAFA)]">
         <GroupDetailHero

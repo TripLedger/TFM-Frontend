@@ -2,6 +2,7 @@
 
 import { Suspense } from "react";
 import { CreatedTripDetailsScreen } from "@/features/trips";
+import { HeroDetailSkeleton, PreHydrationGate, PreHydrationFallback } from "@/components/hydration";
 
 interface OutingDetailsPageProps {
   params: { tripId: string; outingId: string };
@@ -9,16 +10,20 @@ interface OutingDetailsPageProps {
 
 function OutingDetailsInner({ params }: OutingDetailsPageProps) {
   return (
-    <CreatedTripDetailsScreen
-      groupId={params.tripId}
-      outingId={params.outingId}
-    />
+    <PreHydrationGate tone="light" resetKey={params.outingId} skeleton={<HeroDetailSkeleton />}>
+      <CreatedTripDetailsScreen
+        groupId={params.tripId}
+        outingId={params.outingId}
+      />
+    </PreHydrationGate>
   );
 }
 
 export default function OutingDetailsPage(props: OutingDetailsPageProps) {
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={<PreHydrationFallback tone="light" skeleton={<HeroDetailSkeleton />} />}
+    >
       <OutingDetailsInner {...props} />
     </Suspense>
   );
