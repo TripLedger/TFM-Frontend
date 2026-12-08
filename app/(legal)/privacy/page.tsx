@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { LegalDocument, LegalSection } from "@/components/legal/LegalDocument";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — Tally",
-  description: "Privacy Policy for Tally, the group expense tracking app.",
+  title: "Privacy Policy — Tabr",
+  description: "Privacy Policy for Tabr, the group expense and payments app.",
 };
 
 export default function PrivacyPolicyPage() {
@@ -11,7 +11,7 @@ export default function PrivacyPolicyPage() {
     <LegalDocument title="Privacy Policy">
       <LegalSection title="1. What We Collect">
         <p>
-          We collect information needed to run Tally and keep your trips
+          We collect information needed to run Tabr and keep your trips
           accurate:
         </p>
         <ul className="list-disc space-y-2 pl-5">
@@ -41,7 +41,7 @@ export default function PrivacyPolicyPage() {
         <p>We use your data to:</p>
         <ul className="list-disc space-y-2 pl-5">
           <li>
-            Provide the core Tally service — trip management, expense
+            Provide the core Tabr service — trip management, expense
             splitting, and balance calculation.
           </li>
           <li>
@@ -77,7 +77,7 @@ export default function PrivacyPolicyPage() {
       <LegalSection title="5. Data Sharing">
         <p>
           We do not sell or share your personal data with third parties except
-          as needed to operate Tally:
+          as needed to operate Tabr:
         </p>
         <ul className="list-disc space-y-2 pl-5">
           <li>
@@ -111,14 +111,14 @@ export default function PrivacyPolicyPage() {
 
       <LegalSection title="7. Cookies">
         <p>
-          Tally uses a single HTTP-only session cookie for authentication. We
+          Tabr uses a single HTTP-only session cookie for authentication. We
           do not use tracking cookies or third-party advertising cookies.
         </p>
       </LegalSection>
 
       <LegalSection title="8. Children's Privacy">
         <p>
-          Tally is not directed at children under 13. We do not knowingly
+          Tabr is not directed at children under 13. We do not knowingly
           collect personal data from children under 13. If you believe a
           child has provided us data, contact us and we will take appropriate
           steps to remove it.
@@ -138,10 +138,10 @@ export default function PrivacyPolicyPage() {
         <p>
           For privacy questions or data deletion requests, email{" "}
           <a
-            href="mailto:privacy@tally.app"
+            href="mailto:tabr.info@gmail.com"
             className="text-[#F8F8FF] underline underline-offset-2"
           >
-            privacy@tally.app
+            tabr.info@gmail.com
           </a>
           .
         </p>

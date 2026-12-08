@@ -2,26 +2,30 @@ import type { Metadata } from "next";
 import { LegalDocument, LegalSection } from "@/components/legal/LegalDocument";
 
 export const metadata: Metadata = {
-  title: "Terms of Service — Tally",
-  description: "Terms of Service for Tally, the group expense tracking app.",
+  title: "Terms of Service — Tabr",
+  description: "Terms of Service for Tabr, the group expense and payments app.",
 };
 
 export default function TermsOfServicePage() {
   return (
     <LegalDocument title="Terms of Service">
-      <LegalSection title="1. What Tally Is">
+      <LegalSection title="1. What Tabr Is">
         <p>
-          Tally is a group expense tracking tool that helps friends and
-          travel companions split costs, see who owes whom, and record
-          settlements. Tally does not process, hold, or transfer real money.
-          Any payments between users happen entirely outside the app — Tally
-          only records that those payments occurred, based on what you enter.
+          Tabr is a group expense and payments tool that helps friends and
+          travel companions split costs, see who owes whom, and settle up
+          directly. Unlike a plain expense tracker, Tabr can move real
+          money: settling a balance with another user is processed through
+          Tabr&apos;s own ledger and licensed payment partners (see{" "}
+          <a href="/about" className="text-[#F8F8FF] underline underline-offset-2">
+            About Tabr
+          </a>
+          ), not just recorded as having happened elsewhere.
         </p>
       </LegalSection>
 
       <LegalSection title="2. Eligibility">
         <p>
-          You must be at least 13 years old to use Tally. By creating an
+          You must be at least 13 years old to use Tabr. By creating an
           account or using the service, you confirm that you meet this age
           requirement.
         </p>
@@ -39,7 +43,7 @@ export default function TermsOfServicePage() {
 
       <LegalSection title="4. Acceptable Use">
         <p>
-          Use Tally only for lawful purposes. You may not use Tally to
+          Use Tabr only for lawful purposes. You may not use Tabr to
           record fraudulent transactions, impersonate other people, access
           another person&apos;s account without permission, or manipulate
           another user&apos;s expense records without their knowledge. We may
@@ -50,26 +54,31 @@ export default function TermsOfServicePage() {
 
       <LegalSection title="5. Expense & Settlement Records">
         <p>
-          Tally stores expenses and settlements as entered by users. We do
+          Tabr stores expenses and settlements as entered by users. We do
           not independently verify amounts, payers, participants, or whether
           a real-world payment was made. You and your trip members are
           responsible for the accuracy of entries in your shared trips.
         </p>
       </LegalSection>
 
-      <LegalSection title="6. No Financial Liability">
+      <LegalSection title="6. Payments and Financial Liability">
         <p>
-          Tally is not a bank, payment processor, money transmitter, or
-          financial institution. We are not liable for disputes between
-          users over money owed, paid, or allegedly unpaid. Any financial
-          disagreement is solely between the people involved.
+          Tabr is not a bank and does not hold a banking or payment
+          service license. Where Tabr processes real money — wallet
+          funding, settlements between users, or withdrawals to a bank
+          account — this is carried out through regulated third-party
+          payment service providers (currently Monnify). We are not liable
+          for delays or failures caused by a payment provider outside our
+          control, or for disputes between users over money owed, paid, or
+          allegedly unpaid. Any financial disagreement between users is
+          solely between the people involved.
         </p>
       </LegalSection>
 
       <LegalSection title="7. Intellectual Property">
         <p>
-          The Tally name, logo, product design, and software are owned by
-          the Tally team. You may not copy, reproduce, redistribute, or
+          The Tabr name, logo, product design, and software are owned by
+          the Tabr team. You may not copy, reproduce, redistribute, or
           reverse-engineer any part of the product without our prior written
           permission, except as allowed by applicable law.
         </p>
@@ -87,7 +96,7 @@ export default function TermsOfServicePage() {
         <p>
           We may update these terms from time to time. When we do, we will
           revise the &quot;Last updated&quot; date at the top of this page.
-          Continued use of Tally after changes take effect constitutes
+          Continued use of Tabr after changes take effect constitutes
           acceptance of the revised terms.
         </p>
       </LegalSection>
@@ -96,10 +105,10 @@ export default function TermsOfServicePage() {
         <p>
           Questions about these terms? Reach us at{" "}
           <a
-            href="mailto:support@tally.app"
+            href="mailto:tabr.info@gmail.com"
             className="text-[#F8F8FF] underline underline-offset-2"
           >
-            support@tally.app
+            tabr.info@gmail.com
           </a>
           .
         </p>
